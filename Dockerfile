@@ -1,5 +1,5 @@
 # ---- build stage: install dependencies ----
-FROM python:3.12-slim AS build
+FROM python:3.12-slim@sha256:<COLLE_TON_DIGEST_ICI> AS build
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
