@@ -52,7 +52,10 @@ def update_task(task_id):
     if "title" in data:
         task["title"] = str(data["title"]).strip() or task["title"]
     if "done" in data:
-        task["done"] = bool(data["done"])
+        if not isinstance(data["done"], bool):
+            return jsonify({"error": "done must be a boolean"}), 400
+        task["done"] = data["done"]
+
     return jsonify(task)
 
 
