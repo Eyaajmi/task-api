@@ -48,3 +48,9 @@ def test_update_rejects_non_boolean_done(client):
     task_id = client.post("/tasks", json={"title": "CI"}).get_json()["id"]
     r = client.put(f"/tasks/{task_id}", json={"done": "false"})
     assert r.status_code == 400
+
+
+def test_metrics(client):
+    client.get("/health")
+    body = client.get("/metrics").get_data(as_text=True)
+    assert "http_requests_total" in body

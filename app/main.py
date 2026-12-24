@@ -1,16 +1,43 @@
 import os
+import time
 import uuid
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+
+REQUESTS = Counter("http_requests_total", "Total HTTP requests",
+                   ["method", "endpoint", "status"])
+LATENCY = Histogram("http_request_duration_seconds", "Request latency",
+                    ["method", "endpoint"])
 
 app = Flask(__name__)
 
 tasks = {}
 
 
+@app.before_request
+def start_timer():
+    g.start = time.perf_counter()
+
+
+@app.after_request
+def record(response):
+    elapsed = time.perf_counter() - g.start
+    endpoint = request.url_rule.rule if request.url_rule else "unknown"
+    if endpoint != "/metrics":
+        REQUESTS.labels(request.method, endpoint, response.status_code).inc()
+        LATENCY.labels(request.method, endpoint).observe(elapsed)
+    return response
+
+
 @app.get("/health")
 def health():
     return jsonify(status="ok")
+
+
+@app.get("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
 
 
 @app.get("/tasks")
