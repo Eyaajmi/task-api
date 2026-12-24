@@ -5,7 +5,8 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-tasks = {}  
+tasks = {}
+
 
 @app.get("/health")
 def health():
