@@ -75,3 +75,28 @@ jobs:
             docker tag $IMAGE_NAME:ci $DOCKERHUB_USERNAME/$IMAGE_NAME:$tag
             docker push $DOCKERHUB_USERNAME/$IMAGE_NAME:$tag
           done
+
+
+  deploy:
+    needs: build-scan-push
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: devops
+      - name: Deploy manifests
+        run: |
+          IMAGE=${{ secrets.DOCKERHUB_USERNAME }}/$IMAGE_NAME:${GITHUB_SHA::7}
+          sed -i "s|image: .*|image: $IMAGE|" k8s/deployment.yaml
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/$IMAGE_NAME --timeout=180s
+          kubectl get pods,svc -o wide
+      - name: Smoke test
+        run: |
+          kubectl port-forward svc/$IMAGE_NAME 8080:80 &
+          sleep 5
+          curl -sf localhost:8080/health
+          curl -sf -X POST localhost:8080/tasks -H 'Content-Type: application/json' -d '{"title":"from CI"}'
+          curl -sf localhost:8080/metrics | grep http_requests_total
