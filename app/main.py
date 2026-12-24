@@ -1,3 +1,4 @@
+"""Task API - a small REST API used to practice DevOps end-to-end."""
 import os
 import uuid
 
@@ -5,7 +6,7 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-tasks = {}
+tasks = {}  # in-memory storage: {id: {"id", "title", "done"}}
 
 
 @app.get("/health")
@@ -41,12 +42,10 @@ def update_task(task_id):
     if not task:
         return jsonify(error="not found"), 404
     data = request.get_json(silent=True) or {}
-    if "done" in data and not isinstance(data["done"], bool):
-        return jsonify(error="done must be true or false"), 400
     if "title" in data:
         task["title"] = str(data["title"]).strip() or task["title"]
     if "done" in data:
-        task["done"] = data["done"]
+        task["done"] = bool(data["done"])
     return jsonify(task)
 
 
