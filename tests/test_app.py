@@ -59,3 +59,9 @@ def test_metrics(client):
 def test_request_id_is_returned(client):
     r = client.get("/health", headers={"X-Request-ID": "abc"})
     assert r.headers["X-Request-ID"] == "abc"
+
+
+def test_health_is_not_counted_in_metrics(client):
+    client.get("/health")
+    body = client.get("/metrics").get_data(as_text=True)
+    assert 'endpoint="/health"' not in body

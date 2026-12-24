@@ -46,7 +46,7 @@ LATENCY = Histogram("http_request_duration_seconds", "Request latency",
                     ["method", "endpoint"])
 
 app = Flask(__name__)
-FlaskInstrumentor().instrument_app(app)
+FlaskInstrumentor().instrument_app(app, excluded_urls="metrics")
 
 tasks = {}
 
@@ -61,17 +61,18 @@ def start_timer():
 def record(response):
     elapsed = time.perf_counter() - g.start
     endpoint = request.url_rule.rule if request.url_rule else "unknown"
-    if endpoint != "/metrics":
+    if endpoint not in ("/health", "/metrics"):
         REQUESTS.labels(request.method, endpoint, response.status_code).inc()
         LATENCY.labels(request.method, endpoint).observe(elapsed)
-    span = trace.get_current_span().get_span_context()
-    level = logging.ERROR if response.status_code >= 500 else (
-        logging.WARNING if response.status_code >= 400 else logging.INFO)
-    logger.log(level, "request", extra={"extra_fields": {
-        "request_id": g.request_id, "method": request.method,
-        "path": request.path, "status": response.status_code,
-        "duration_ms": round(elapsed * 1000, 2),
-        "trace_id": format(span.trace_id, "032x")}})
+    if endpoint != "/metrics":
+        span = trace.get_current_span().get_span_context()
+        level = logging.ERROR if response.status_code >= 500 else (
+            logging.WARNING if response.status_code >= 400 else logging.INFO)
+        logger.log(level, "request", extra={"extra_fields": {
+            "request_id": g.request_id, "method": request.method,
+            "path": request.path, "status": response.status_code,
+            "duration_ms": round(elapsed * 1000, 2),
+            "trace_id": format(span.trace_id, "032x")}})
     response.headers["X-Request-ID"] = g.request_id
     response.headers["X-Request-ID"] = g.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
