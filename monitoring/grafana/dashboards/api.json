@@ -1,0 +1,21 @@
+{
+  "title": "API overview",
+  "uid": "api-overview",
+  "schemaVersion": 39,
+  "time": {"from": "now-15m", "to": "now"},
+  "refresh": "5s",
+  "panels": [
+    {"type": "timeseries", "title": "Requests per second", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (endpoint, status) (rate(http_requests_total[1m]))", "legendFormat": "{{endpoint}} {{status}}"}]},
+    {"type": "timeseries", "title": "Latency p95 (s)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "{{endpoint}}"}]},
+    {"type": "stat", "title": "Error rate (4xx+5xx)", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 6},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum(rate(http_requests_total{status=~\"4..|5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.0001)"}]},
+    {"type": "stat", "title": "Total requests", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 6},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum(http_requests_total)"}]}
+  ]
+}
