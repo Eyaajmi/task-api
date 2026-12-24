@@ -6,6 +6,13 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 tasks = {}  # in-memory storage: {id: {"id", "title", "done"}}
 
 
