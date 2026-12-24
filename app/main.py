@@ -1,9 +1,29 @@
+import json
+import logging
 import os
+import sys
 import time
 import uuid
 
 from flask import Flask, g, jsonify, request
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+
+SERVICE_NAME = os.getenv("SERVICE_NAME", "task-api")
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        entry = {"ts": self.formatTime(record), "level": record.levelname,
+                 "service": SERVICE_NAME, "msg": record.getMessage()}
+        entry.update(getattr(record, "extra_fields", {}))
+        return json.dumps(entry)
+
+
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(JsonFormatter())
+logger = logging.getLogger(SERVICE_NAME)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 REQUESTS = Counter("http_requests_total", "Total HTTP requests",
                    ["method", "endpoint", "status"])
@@ -18,6 +38,7 @@ tasks = {}
 @app.before_request
 def start_timer():
     g.start = time.perf_counter()
+    g.request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
 
 
 @app.after_request
@@ -27,6 +48,13 @@ def record(response):
     if endpoint != "/metrics":
         REQUESTS.labels(request.method, endpoint, response.status_code).inc()
         LATENCY.labels(request.method, endpoint).observe(elapsed)
+    level = logging.ERROR if response.status_code >= 500 else (
+        logging.WARNING if response.status_code >= 400 else logging.INFO)
+    logger.log(level, "request", extra={"extra_fields": {
+        "request_id": g.request_id, "method": request.method,
+        "path": request.path, "status": response.status_code,
+        "duration_ms": round(elapsed * 1000, 2)}})
+    response.headers["X-Request-ID"] = g.request_id
     return response
 
 

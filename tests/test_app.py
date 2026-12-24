@@ -54,3 +54,8 @@ def test_metrics(client):
     client.get("/health")
     body = client.get("/metrics").get_data(as_text=True)
     assert "http_requests_total" in body
+
+
+def test_request_id_is_returned(client):
+    r = client.get("/health", headers={"X-Request-ID": "abc"})
+    assert r.headers["X-Request-ID"] == "abc"
