@@ -51,9 +51,11 @@ def test_update_rejects_non_boolean_done(client):
 
 
 def test_metrics(client):
+    client.get("/tasks")
     client.get("/health")
     body = client.get("/metrics").get_data(as_text=True)
-    assert "http_requests_total" in body
+    assert 'endpoint="/tasks"' in body
+    assert 'endpoint="/health"' not in body
 
 
 def test_request_id_is_returned(client):

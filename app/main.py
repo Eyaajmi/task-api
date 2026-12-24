@@ -74,9 +74,7 @@ def record(response):
             "duration_ms": round(elapsed * 1000, 2),
             "trace_id": format(span.trace_id, "032x")}})
     response.headers["X-Request-ID"] = g.request_id
-    response.headers["X-Request-ID"] = g.request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
     return response
 
 
