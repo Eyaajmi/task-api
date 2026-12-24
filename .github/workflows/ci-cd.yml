@@ -44,7 +44,7 @@ jobs:
           name: bandit-report
           path: bandit-report.txt
 
-  # 3. Build the Docker image and run DAST against it
+  # 3. Build the Docker image, run DAST against it, push to Docker Hub
   build-scan-push:
     needs: [test, sast]
     runs-on: ubuntu-latest
@@ -63,3 +63,14 @@ jobs:
           allow_issue_writing: false
           fail_action: false
           artifact_name: zap-report
+      - name: Push to Docker Hub
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          for tag in latest ${GITHUB_SHA::7}; do
+            docker tag $IMAGE_NAME:ci $DOCKERHUB_USERNAME/$IMAGE_NAME:$tag
+            docker push $DOCKERHUB_USERNAME/$IMAGE_NAME:$tag
+          done
