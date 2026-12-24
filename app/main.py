@@ -6,9 +6,24 @@ import time
 import uuid
 
 from flask import Flask, g, jsonify, request
+from opentelemetry import trace
+from opentelemetry.instrumentation.flask import FlaskInstrumentor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 SERVICE_NAME = os.getenv("SERVICE_NAME", "task-api")
+
+
+provider = TracerProvider(resource=Resource.create({"service.name": SERVICE_NAME}))
+if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+elif os.getenv("TRACE_CONSOLE", "false") == "true":
+    provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+trace.set_tracer_provider(provider)
+tracer = trace.get_tracer(__name__)
 
 
 class JsonFormatter(logging.Formatter):
@@ -31,6 +46,7 @@ LATENCY = Histogram("http_request_duration_seconds", "Request latency",
                     ["method", "endpoint"])
 
 app = Flask(__name__)
+FlaskInstrumentor().instrument_app(app)
 
 tasks = {}
 
@@ -48,12 +64,14 @@ def record(response):
     if endpoint != "/metrics":
         REQUESTS.labels(request.method, endpoint, response.status_code).inc()
         LATENCY.labels(request.method, endpoint).observe(elapsed)
+    span = trace.get_current_span().get_span_context()
     level = logging.ERROR if response.status_code >= 500 else (
         logging.WARNING if response.status_code >= 400 else logging.INFO)
     logger.log(level, "request", extra={"extra_fields": {
         "request_id": g.request_id, "method": request.method,
         "path": request.path, "status": response.status_code,
-        "duration_ms": round(elapsed * 1000, 2)}})
+        "duration_ms": round(elapsed * 1000, 2),
+        "trace_id": format(span.trace_id, "032x")}})
     response.headers["X-Request-ID"] = g.request_id
     return response
 
@@ -79,8 +97,9 @@ def create_task():
     title = str(data.get("title", "")).strip()
     if not title:
         return jsonify(error="title is required"), 400
-    task = {"id": str(uuid.uuid4()), "title": title, "done": False}
-    tasks[task["id"]] = task
+    with tracer.start_as_current_span("store_task"):
+        task = {"id": str(uuid.uuid4()), "title": title, "done": False}
+        tasks[task["id"]] = task
     return jsonify(task), 201
 
 
