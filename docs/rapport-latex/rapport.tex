@@ -1,0 +1,442 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+
+\definecolor{ink}{HTML}{2E2A47}
+\definecolor{accent}{HTML}{A33A62}
+\definecolor{mint}{HTML}{CDEFE1}
+\definecolor{pinkp}{HTML}{F9D7E3}
+\definecolor{lav}{HTML}{E4DCF7}
+\definecolor{peach}{HTML}{FFE0C4}
+\definecolor{codebg}{HTML}{F7F5FB}
+
+\onehalfspacing
+\setlength{\parskip}{0.5em}
+\setlength{\headheight}{15pt}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ink}}
+  {\large\color{accent}\MakeUppercase{\chaptertitlename}~\thechapter}
+  {0.4em}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\thesection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Projet DevOps -- Task API}
+\fancyhead[R]{\small\color{ink}\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\lstset{basicstyle=\ttfamily\small, backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{lav}, breaklines=true, columns=fullflexible,
+  showstringspaces=false, xleftmargin=4pt, xrightmargin=4pt}
+\renewcommand{\lstlistingname}{Extrait}
+
+% Capture : affichée si le fichier .png ou .jpg existe dans captures/
+\newcommand{\figimg}[2]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=9cm,keepaspectratio]{#2}
+    \caption{#1}
+  \end{figure}}
+\newcommand{\capture}[2]{%
+  \IfFileExists{captures/#2.png}{\figimg{#1}{captures/#2.png}}{%
+  \IfFileExists{captures/#2.jpg}{\figimg{#1}{captures/#2.jpg}}{}}}
+
+\newcommand{\pr}[1]{\href{https://github.com/Eyaajmi/task-api/pull/#1}{\##1}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\large République Tunisienne\par}
+  {\normalsize Ministère de l'Enseignement Supérieur et de la Recherche Scientifique\par}
+  \vspace{0.3cm}
+  {\large\bfseries Université de Carthage\par}
+  {\large\bfseries École Nationale d'Ingénieurs de Carthage (ENICarthage)\par}
+  \vspace{0.3cm}
+  {\normalsize Génie Informatique -- 3\textsuperscript{e} année\par}
+  \vspace{2.2cm}
+  {\color{accent}\rule{\textwidth}{1.2pt}\par}
+  \vspace{0.5cm}
+  {\large\color{accent}\scshape Rapport de projet -- Module DevOps\par}
+  \vspace{0.4cm}
+  {\Huge\bfseries\color{ink} Task API\par}
+  \vspace{0.3cm}
+  {\Large\color{ink} Mise en place d'une chaîne DevOps complète\\ pour une API REST\par}
+  \vspace{0.5cm}
+  {\color{accent}\rule{\textwidth}{1.2pt}\par}
+  \vspace{2cm}
+  \begin{minipage}[t]{0.45\textwidth}
+    \raggedright
+    {\color{accent}\bfseries Réalisé par :}\\[4pt]
+    Ghada \textsc{Ajmi}\\ Eya \textsc{Ajmi}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.45\textwidth}
+    \raggedleft
+    {\color{accent}\bfseries Encadré par :}\\[4pt]
+    M. Omar \textsc{Kamoun}
+  \end{minipage}
+  \vfill
+  {\large Année universitaire 2026 -- 2027\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Nous tenons à remercier chaleureusement M.~Omar \textsc{Kamoun}, enseignant du module DevOps, pour la qualité de son enseignement, sa disponibilité et ses conseils, qui nous ont permis de découvrir concrètement les pratiques DevOps, de l'intégration continue jusqu'à l'observabilité.
+
+Nous remercions également le corps enseignant de l'École Nationale d'Ingénieurs de Carthage, nos camarades pour l'entraide, ainsi que les membres du jury pour l'intérêt qu'ils porteront à ce travail.
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Ce rapport présente le projet du module DevOps : la construction et le déploiement d'une API REST de gestion de tâches, \emph{Task API}. L'application, écrite en Python avec Flask, est versionnée sur GitHub avec des issues, des branches et des Pull Requests relues en binôme. Un pipeline GitHub Actions exécute les tests, une analyse statique (Bandit), construit l'image Docker, lance une analyse dynamique (OWASP ZAP), publie l'image sur Docker Hub et la déploie sur un cluster Kubernetes. L'observabilité repose sur Prometheus, Grafana, des logs JSON et un tracing OpenTelemetry exporté vers Jaeger.
+
+\textbf{Mots-clés :} DevOps, CI/CD, Docker, Kubernetes, observabilité, SAST, DAST.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+Le mouvement DevOps vise à rapprocher le développement et l'exploitation afin de livrer plus souvent et avec plus de fiabilité. Il repose sur l'automatisation, la conteneurisation, l'orchestration, l'observabilité et l'intégration de la sécurité dans toute la chaîne.
+
+Nous avons choisi une application simple afin de consacrer l'essentiel de l'effort à la chaîne de livraison. Ce rapport présente le contexte et l'application, puis le workflow GitHub, la conteneurisation, le pipeline CI/CD, Kubernetes, l'observabilité et la sécurité, avant de conclure.
+
+\chapter{Contexte et objectifs}
+
+\section{Objectifs}
+\begin{itemize}[leftmargin=*]
+  \item Découper le projet en tâches avec GitHub Issues et Projects.
+  \item Écrire un petit service backend (moins de 150 lignes).
+  \item Utiliser des Pull Requests dédiées et des revues croisées.
+  \item Mettre en place un pipeline CI/CD qui construit, teste, analyse et déploie.
+  \item Implémenter les métriques, les logs structurés et le tracing.
+  \item Ajouter des contrôles de sécurité SAST et DAST.
+  \item Conteneuriser l'application et la déployer sur Kubernetes.
+  \item Documenter le projet et rédiger un rapport final.
+\end{itemize}
+
+\section{Organisation du binôme}
+Le projet a été découpé en issues GitHub. Chaque tâche technique a été réalisée sur une branche dédiée, puis relue par l'autre membre avant d'être mergée.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Tâche & PR & Réalisée par & Relue par \\
+\midrule
+API REST et tests unitaires & \pr{2} & Eya & Ghada \\
+Conteneurisation (Dockerfile) & \pr{9} & Ghada & Eya \\
+Pipeline CI/CD, SAST et DAST & \pr{11} & Ghada & Eya \\
+Stack d'observabilité & \pr{12} & Eya & Ghada \\
+Déploiement Kubernetes & \pr{13} & Eya & Ghada \\
+README et rapport & \pr{14} & Ghada & Eya \\
+\bottomrule
+\end{tabular}
+\caption{Répartition des tâches dans le binôme}
+\end{table}
+
+\chapter{L'application Task API}
+
+\section{Description fonctionnelle}
+Task API gère une liste de tâches. Chaque tâche possède un identifiant (UUID), un titre et un état (\texttt{done}). Les données sont stockées en mémoire.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Méthode & Route & Description \\
+\midrule
+\texttt{GET} & \texttt{/health} & État du service \\
+\texttt{GET} & \texttt{/metrics} & Métriques au format Prometheus \\
+\texttt{GET} & \texttt{/tasks} & Lister les tâches \\
+\texttt{POST} & \texttt{/tasks} & Créer une tâche \\
+\texttt{GET} & \texttt{/tasks/<id>} & Lire une tâche \\
+\texttt{PUT} & \texttt{/tasks/<id>} & Modifier le titre ou l'état \\
+\texttt{DELETE} & \texttt{/tasks/<id>} & Supprimer une tâche \\
+\bottomrule
+\end{tabular}
+\caption{Routes de l'API}
+\end{table}
+
+\section{Choix techniques}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Python 3.12 et Flask} : un framework léger ; l'API tient en 137 lignes.
+  \item \textbf{Gunicorn} : serveur WSGI utilisé dans le conteneur.
+  \item \textbf{pytest et flake8} : neuf tests unitaires et une vérification du style.
+\end{itemize}
+
+\section{Architecture globale}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 0.5cm,
+  box/.style={draw=ink, very thick, rounded corners=6pt, minimum height=1.1cm, text width=2.2cm, align=center, font=\small},
+  arr/.style={-{Stealth[length=3mm]}, very thick, color=ink}]
+  \node[box, fill=pinkp] (dev) {Développeuse\\ (push, PR)};
+  \node[box, fill=lav, right=of dev] (gh) {GitHub\\ (issues, PR)};
+  \node[box, fill=mint, right=of gh] (ci) {GitHub\\ Actions};
+  \node[box, fill=peach, right=of ci] (hub) {Docker Hub};
+  \node[box, fill=mint, below=1cm of ci] (kind) {Kubernetes\\ (kind, minikube)};
+  \node[box, fill=peach, below=1cm of dev] (loc) {API\\ (Compose)};
+  \node[box, fill=pinkp, below=1cm of loc] (prom) {Prometheus\\ + Grafana};
+  \node[box, fill=lav, right=of loc] (jae) {Jaeger\\ (traces)};
+  \draw[arr] (dev) -- (gh);
+  \draw[arr] (gh) -- (ci);
+  \draw[arr] (ci) -- (hub);
+  \draw[arr] (ci) -- node[right, font=\footnotesize]{déploie} (kind);
+  \draw[arr] (loc) -- (prom);
+  \draw[arr] (loc) -- (jae);
+\end{tikzpicture}
+\caption{Architecture globale de la chaîne DevOps}
+\end{figure}
+
+\section{Structure du dépôt}
+\begin{lstlisting}
+task-api/
+|-- app/main.py                 # API Flask, metriques, logs, tracing
+|-- tests/test_app.py           # tests pytest
+|-- requirements*.txt           # dependances
+|-- Dockerfile, .dockerignore   # image multi-stage
+|-- docker-compose.yml          # API, Prometheus, Grafana, Jaeger
+|-- monitoring/                 # Prometheus et dashboard Grafana
+|-- k8s/                        # Deployment et Service
+|-- .github/workflows/ci-cd.yml # pipeline CI/CD
+`-- README.md
+\end{lstlisting}
+
+\chapter{Workflow Git et GitHub}
+
+\section{Planification avec GitHub Projects}
+Les issues ont été ajoutées à un board à trois colonnes (\emph{Todo}, \emph{In Progress}, \emph{Done}) et assignées à leur responsable.
+\capture{Board GitHub Projects (en cours de projet)}{board}
+
+\section{Branches et Pull Requests}
+Les branches sont \texttt{feature/api}, \texttt{feature/docker}, \texttt{feature/ci-cd}, \texttt{feature/observability}, \texttt{feature/k8s} et \texttt{docs/readme-report}. Les messages suivent la convention \emph{Conventional Commits}.
+
+\section{Revue de code croisée}
+Les revues ont conduit à des corrections concrètes :
+\begin{itemize}[leftmargin=*]
+  \item la boucle d'attente du pipeline réussissait même si \texttt{/health} ne répondait pas : une vérification a été ajoutée ;
+  \item les appels à \texttt{/health} faussaient les métriques et \texttt{/metrics} remplissait les logs : ils sont désormais exclus, respectivement, des métriques et des logs ;
+  \item des lignes en double après la résolution d'un conflit ont été supprimées ;
+  \item la description initiale d'une alerte Bandit, qui ne correspondait pas à l'historique, a été remplacée par le résultat réel.
+\end{itemize}
+\capture{Exemple de Pull Request relue}{pr-review}
+
+\chapter{Conteneurisation}
+
+\section{Dockerfile multi-stage}
+La première étape installe les dépendances, la seconde ne copie que le résultat et le code. Le conteneur tourne avec un utilisateur non-root (UID 10001) et définit un \texttt{HEALTHCHECK}. L'image de l'étape de build est épinglée par son digest.
+
+\begin{lstlisting}[caption={Dockerfile (digest abrégé)}]
+FROM python:3.12-slim@sha256:df5f432e... AS build
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY --from=build /install /usr/local
+COPY app ./app
+RUN useradd --uid 10001 --create-home appuser
+USER 10001
+EXPOSE 5000
+HEALTHCHECK --interval=10s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:5000/health')"
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1",
+     "--threads", "4", "app.main:app"]
+\end{lstlisting}
+
+\section{Environnement local avec Docker Compose}
+La commande \texttt{docker compose up -d --build} lance l'API et les outils d'observabilité.
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Service & Port & Rôle \\
+\midrule
+API & 5000 & Task API \\
+Prometheus & 9090 & Collecte des métriques \\
+Grafana & 3000 & Dashboard « API overview » \\
+Jaeger & 16686 & Visualisation des traces \\
+\bottomrule
+\end{tabular}
+\caption{Services lancés par Docker Compose}
+\end{table}
+
+\capture{Conteneurs lancés}{dockerps}
+
+\chapter{Pipeline CI/CD}
+
+\section{Vue d'ensemble}
+Le pipeline se déclenche à chaque Pull Request vers \texttt{main} et à chaque push sur \texttt{main}.
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}lX}
+\toprule
+Job & Rôle \\
+\midrule
+test & Vérifie le style avec flake8 et lance les tests pytest. \\
+sast & Analyse le code avec Bandit ; échoue sur une alerte moyenne ou haute. \\
+build-scan-push & Construit et lance l'image, vérifie \texttt{/health}, exécute le scan ZAP puis, sur \texttt{main}, pousse l'image avec les tags \texttt{latest} et SHA court. \\
+deploy & Sur \texttt{main} seulement : crée un cluster kind, déploie et exécute un test de fumée. \\
+\bottomrule
+\end{tabularx}
+\caption{Les quatre jobs du pipeline}
+\end{table}
+\texttt{test} et \texttt{sast} s'exécutent en parallèle, puis \texttt{build-scan-push} et \texttt{deploy}.
+
+\section{Gestion des secrets}
+Les identifiants Docker Hub sont stockés dans les secrets du dépôt (\texttt{DOCKERHUB\_USERNAME} et \texttt{DOCKERHUB\_TOKEN}). Sur une Pull Request, l'image est analysée mais pas publiée.
+\capture{Exécution du pipeline sur main}{actions-ok}
+\capture{Image publiée sur Docker Hub}{dockerhub}
+
+\chapter{Déploiement sur Kubernetes}
+
+\section{Manifestes}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Deployment} : 2 replicas de \texttt{ghadaajmi/task-api}, CPU de 50m à 250m, mémoire de 64 à 256~Mi, sondes \emph{readiness} et \emph{liveness} sur \texttt{/health}, \texttt{runAsNonRoot} et \texttt{allowPrivilegeEscalation: false}.
+  \item \textbf{Service} : NodePort 30080, du port 80 vers le port 5000 du conteneur.
+\end{itemize}
+
+\section{Déploiement local avec minikube}
+\begin{lstlisting}[caption={Déploiement sur minikube}]
+minikube start
+kubectl apply -f k8s/
+kubectl rollout status deployment/task-api
+kubectl get pods,svc
+minikube service task-api --url
+\end{lstlisting}
+Les 2 pods étaient prêts et \texttt{/health} répondait. Après la création d'une tâche, elle n'apparaissait que dans 6 réponses sur 10 : chaque pod garde sa propre mémoire.
+\capture{Pods et service sur minikube}{k8s}
+
+\section{Déploiement automatique en CI}
+Le job \texttt{deploy} déploie l'image publiée sur un cluster kind éphémère, puis appelle \texttt{/health}, \texttt{POST /tasks} et \texttt{/metrics}.
+
+\chapter{Observabilité}
+
+\section{Métriques}
+\begin{itemize}[leftmargin=*]
+  \item \texttt{http\_requests\_total} (méthode, route, statut) : nombre de requêtes ;
+  \item \texttt{http\_request\_duration\_seconds} : histogramme des temps de réponse.
+\end{itemize}
+Prometheus les collecte toutes les 5 secondes. Le dashboard Grafana affiche les requêtes par seconde, la latence au 95\textsuperscript{e} percentile, le taux d'erreur et le total des requêtes.
+\capture{Dashboard Grafana « API overview »}{grafana}
+\capture{Métriques dans Prometheus}{Prometheus}
+
+\section{Logs structurés}
+Chaque requête, sauf vers \texttt{/metrics} selon la correction issue de la revue, produit une ligne JSON sur la sortie standard.
+\begin{lstlisting}[caption={Ligne de log réelle}]
+{"ts": "2026-12-24 16:07:26,655", "level": "WARNING", "service": "task-api",
+ "msg": "request", "request_id": "8726de91-a313-4cb8-bd2f-87cf5888ace1",
+ "method": "GET", "path": "/tasks/999", "status": 404, "duration_ms": 0.12,
+ "trace_id": "54533c8e50821cbcd9d3600f1102a87f"}
+\end{lstlisting}
+Le niveau dépend du code de retour (INFO, WARNING pour 4xx, ERROR pour 5xx). L'en-tête \texttt{X-Request-ID} est repris ou généré.
+
+\capture{Logs JSON de l'API}{logs}
+
+\section{Tracing distribué}
+Avec OpenTelemetry, chaque requête crée une trace, complétée par un span \texttt{store\_task} à la création d'une tâche. Les traces sont exportées en OTLP vers Jaeger et le \texttt{trace\_id} figure dans les logs.
+\capture{Traces dans Jaeger}{jaeger}
+\capture{Détail dans Jaeger}{jaegerui}
+
+\chapter{Sécurité}
+
+\section{Analyse statique (SAST) avec Bandit}
+Bandit analyse le code sans l'exécuter. Sur le dossier \texttt{app/}, il n'a détecté \textbf{aucune alerte}. Le rapport est conservé comme artefact du pipeline (\texttt{bandit-report}).
+
+\section{Analyse dynamique (DAST) avec OWASP ZAP}
+Le scan \emph{baseline} observe l'application en cours d'exécution, sans attaques actives.
+\begin{table}[H]
+\centering
+\begin{tabular}{lc l}
+\toprule
+Niveau & Nombre & Alerte \\
+\midrule
+Haut & 0 & -- \\
+Moyen & 1 & Content-Security-Policy absent \\
+Faible & 2 & Cross-Origin-Resource-Policy, Permissions-Policy \\
+Informatif & 1 & Contenu pouvant être mis en cache \\
+\bottomrule
+\end{tabular}
+\caption{Résultats du scan OWASP ZAP}
+\end{table}
+Ces alertes ne bloquent pas le pipeline (\texttt{fail\_action: false}). L'en-tête \texttt{X-Content-Type-Options: nosniff} est ajouté à toutes les réponses.
+
+\capture{Résumé du rapport OWASP ZAP}{zap-summary}
+
+\section{Durcissement}
+\begin{itemize}[leftmargin=*]
+  \item Image exécutée par un utilisateur non-root.
+  \item Kubernetes impose \texttt{runAsNonRoot} et interdit l'escalade de privilèges.
+  \item Limites de CPU et de mémoire sur chaque pod.
+  \item Secrets stockés dans GitHub, hors du code.
+\end{itemize}
+
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion générale et perspectives}{}
+
+Ce projet nous a permis de mettre en œuvre une chaîne DevOps complète sur une application simple.
+
+\textbf{Leçons apprises :}
+\begin{itemize}[leftmargin=*]
+  \item un pipeline vert ne suffit pas : une vérification mal écrite peut réussir à tort ;
+  \item les revues croisées permettent de vérifier le code comme la documentation ;
+  \item relier logs et traces par un identifiant commun facilite le débogage.
+\end{itemize}
+
+\textbf{Perspectives :}
+\begin{itemize}[leftmargin=*]
+  \item utiliser une base de données partagée (PostgreSQL ou Redis) ;
+  \item ajouter les en-têtes de sécurité signalés par ZAP ;
+  \item déployer dans le cloud et ajouter des alertes Grafana.
+\end{itemize}
+
+
+\appendix
+\chapter{Commandes utiles}
+\begin{lstlisting}
+pip install -r requirements-dev.txt
+pytest -v
+flake8 app tests
+bandit -r app
+
+docker build -t task-api .
+docker run -p 5000:5000 task-api
+docker compose up -d --build
+
+curl -X POST localhost:5000/tasks -H "Content-Type: application/json" \
+     -d '{"title":"Ecrire le Dockerfile"}'
+curl localhost:5000/tasks
+\end{lstlisting}
+
+\end{document}

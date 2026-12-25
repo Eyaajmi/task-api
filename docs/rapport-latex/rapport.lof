@@ -1,0 +1,22 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Architecture globale de la chaîne DevOps}}{4}{figure.caption.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Board GitHub Projects (en cours de projet)}}{5}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Exemple de Pull Request relue}}{6}{figure.caption.11}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Conteneurs lancés}}{8}{figure.caption.13}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Exécution du pipeline sur main}}{10}{figure.caption.15}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Image publiée sur Docker Hub}}{10}{figure.caption.16}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Dashboard Grafana « API overview »}}{12}{figure.caption.17}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Métriques dans Prometheus}}{12}{figure.caption.18}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Logs JSON de l'API}}{13}{figure.caption.19}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Traces dans Jaeger}}{14}{figure.caption.20}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Détail dans Jaeger}}{14}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Résumé du rapport OWASP ZAP}}{15}{figure.caption.23}%
+\addvspace {10\p@ }
