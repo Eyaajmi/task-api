@@ -1,0 +1,36 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Remerciements}{i}{chapter*.1}%
+\contentsline {chapter}{Résumé}{ii}{chapter*.2}%
+\contentsline {chapter}{Introduction générale}{1}{chapter*.6}%
+\contentsline {chapter}{\numberline {1}Contexte et objectifs}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Objectifs}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Organisation du binôme}{2}{section.1.2}%
+\contentsline {chapter}{\numberline {2}L'application Task API}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Description fonctionnelle}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Choix techniques}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Architecture globale}{4}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Structure du dépôt}{4}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Workflow Git et GitHub}{5}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Planification avec GitHub Projects}{5}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Branches et Pull Requests}{5}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Revue de code croisée}{5}{section.3.3}%
+\contentsline {chapter}{\numberline {4}Conteneurisation}{7}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Dockerfile multi-stage}{7}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Environnement local avec Docker Compose}{7}{section.4.2}%
+\contentsline {chapter}{\numberline {5}Pipeline CI/CD}{9}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Vue d'ensemble}{9}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Gestion des secrets}{9}{section.5.2}%
+\contentsline {chapter}{\numberline {6}Déploiement sur Kubernetes}{11}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Manifestes}{11}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Déploiement local avec minikube}{11}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Déploiement automatique en CI}{11}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Observabilité}{12}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Métriques}{12}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Logs structurés}{13}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Tracing distribué}{13}{section.7.3}%
+\contentsline {chapter}{\numberline {8}Sécurité}{15}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Analyse statique (SAST) avec Bandit}{15}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Analyse dynamique (DAST) avec OWASP ZAP}{15}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Durcissement}{16}{section.8.3}%
+\contentsline {chapter}{Conclusion générale et perspectives}{17}{chapter*.24}%
+\contentsline {chapter}{\numberline {A}Commandes utiles}{18}{appendix.A}%
