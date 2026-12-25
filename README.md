@@ -103,6 +103,6 @@ Required repository secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`.
 
 ## Security
 
-- **SAST**: Bandit. It flagged `app.run(host="0.0.0.0")` (B104); fixed by reading the host from `HOST`, defaulting to `127.0.0.1`.
+- **SAST**: Bandit scans `app/` and reported no issues. The pipeline fails on medium or high severity findings.
 - **DAST**: OWASP ZAP baseline scan in CI (report in the `zap-report` artifact).
 - Container runs as a non-root user (UID 10001); Kubernetes enforces `runAsNonRoot` and blocks privilege escalation.

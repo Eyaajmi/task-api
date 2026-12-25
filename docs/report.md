@@ -17,16 +17,17 @@ local :  API ─métriques─▶ Prometheus ─▶ Grafana     API ─traces (OT
 Le travail a été découpé en six issues GitHub suivies sur un board GitHub Projects. Chaque issue a été faite
 sur sa propre branche et mergée par une Pull Request relue par l'autre membre du binôme.
 
-| Issue / PR | Réalisée par | Relue par |
-|------------|--------------|-----------|
-| 1. API REST + tests unitaires | Eya | Ghada |
-| 2. Dockerfile | Ghada | Eya |
-| 3. Pipeline CI/CD + SAST/DAST | Ghada | Eya |
-| 4. Stack d'observabilité (Prometheus, Grafana, Jaeger) | Eya | Ghada |
-| 5. Manifestes Kubernetes | Eya | Ghada |
-| 6. README | Ghada | Eya |
+| Tâche | PR | Réalisée par | Relue par |
+|-------|----|--------------|-----------|
+| API REST + tests unitaires | #2 | Eya | Ghada |
+| Dockerfile | #9 | Ghada | Eya |
+| Pipeline CI/CD + SAST/DAST | #11 | Ghada | Eya |
+| Stack d'observabilité (Prometheus, Grafana, Jaeger) | #12 | Eya | Ghada |
+| Manifestes Kubernetes | #13 | Eya | Ghada |
+| README et rapport | #14 | Ghada | Eya |
 
-*(Insérer une capture du board et d'une PR relue.)*
+Les reviews ont amené des corrections concrètes : le pipeline échoue désormais si `/health` ne répond pas, `/health`
+n'est plus compté dans les métriques, `/metrics` n'est plus journalisé et des lignes en double ont été supprimées.
 
 ## 3. Outils
 | Domaine | Outil |
@@ -45,13 +46,13 @@ sur sa propre branche et mergée par une Pull Request relue par l'autre membre d
 - **Tracing :** instrumentation Flask OpenTelemetry + un span personnalisé `store_task`, exportés vers Jaeger en OTLP.
   Le `trace_id` commun relie une ligne de log à sa trace.
 
-*(Insérer les captures : dashboard Grafana, trace Jaeger, exemple de logs.)*
-
 ## 5. Sécurité
-- **SAST (Bandit) :** une alerte de niveau moyen, B104 « écoute sur toutes les interfaces » sur `app.run(host="0.0.0.0")`.
-  Corrigée dans la PR #_ : l'hôte est lu dans la variable `HOST` (par défaut `127.0.0.1`). Le scan est maintenant propre.
-- **DAST (OWASP ZAP baseline) :** lancé en CI contre le conteneur en marche. Résultat : _ alertes
-  *(à compléter depuis l'artefact `zap-report`)*. L'en-tête `X-Content-Type-Options: nosniff` est ajouté à chaque réponse.
+- **SAST (Bandit) :** aucune alerte détectée sur le dossier `app/`. Le pipeline échoue en cas d'alerte de sévérité moyenne ou haute.
+- **DAST (OWASP ZAP baseline) :** lancé en CI contre le conteneur en marche. Résultat : aucune alerte haute, 1 moyenne
+  (en-tête `Content-Security-Policy` absent), 2 faibles (en-têtes `Cross-Origin-Resource-Policy` et `Permissions-Policy`
+  absents) et 1 informative (contenu pouvant être mis en cache). Ces alertes ne bloquent pas le pipeline
+  (`fail_action: false`) ; l'ajout de ces en-têtes est une amélioration possible. L'en-tête
+  `X-Content-Type-Options: nosniff` est ajouté à chaque réponse.
 - **Durcissement :** le conteneur tourne avec l'UID 10001 ; Kubernetes impose `runAsNonRoot` et
   `allowPrivilegeEscalation: false`.
 
@@ -60,11 +61,13 @@ sur sa propre branche et mergée par une Pull Request relue par l'autre membre d
 En local, l'API est accessible avec `minikube service task-api --url`. En CI, un cluster kind est créé,
 l'image qui vient d'être poussée y est déployée, et un test de fumée appelle `/health`, `POST /tasks` et `/metrics`.
 
-*(Insérer une capture de `kubectl get pods,svc` et de l'API qui répond.)*
-
 ## 7. Leçons apprises
 - Des petites PR liées aux issues rendent les reviews plus rapides et l'historique plus lisible.
-- Lancer les scans de sécurité dans le pipeline détecte les problèmes avant qu'ils n'arrivent dans l'image.
+- Un pipeline vert ne suffit pas : une boucle d'attente pouvait réussir alors que l'API ne répondait pas.
+- La documentation doit reprendre les résultats réellement obtenus par les scans.
 - Relier logs et traces par le `trace_id` accélère beaucoup le débogage.
-- Le stockage est en mémoire : avec 2 replicas, chaque pod garde ses propres données. Une base de données
+- Le stockage est en mémoire : avec 2 replicas, chaque pod garde ses propres données (sur minikube, une
+  tâche créée n'apparaissait que dans 6 réponses sur 10). Une base de données
   (par exemple PostgreSQL) serait l'étape suivante.
+
+---
