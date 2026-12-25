@@ -3,7 +3,7 @@
 A small REST API (Python / Flask, under 150 lines) for managing to-do tasks, used to practice DevOps end to end:
 Git workflow, CI/CD, Docker, Kubernetes, observability (metrics, logs, traces) and security (SAST + DAST).
 
-![CI/CD](https://github.com/<github-user>/task-api/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD](https://github.com/Eyaajmi/task-api/actions/workflows/ci-cd.yml/badge.svg)
 
 ## Architecture
 
